@@ -1,0 +1,7 @@
+.view{animation:mn-enter .34s var(--mn-ease) both}
+@keyframes mn-enter{from{opacity:.72;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.btn,.chip,.card,.qc{transition-timing-function:var(--mn-ease)}
+@media(prefers-reduced-motion:reduce){
+  .view{animation:none}
+  *,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important}
+}

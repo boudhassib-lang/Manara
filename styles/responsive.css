@@ -1,0 +1,16 @@
+@media(max-width:760px){
+  .top{padding-inline:17px}
+  main{padding-inline:20px}
+  .home{padding-top:3vh}
+  .feat{height:205px}
+  .nav{width:calc(100vw - 24px);bottom:calc(env(safe-area-inset-bottom,0px) + 8px)}
+  .nav button{padding:8px 6px;font-size:.66rem}
+  .nav svg{width:20px;height:20px}
+  .stage .who{margin-top:18px}
+  #hq{font-size:clamp(2rem,var(--reader-size),3.1rem)}
+  .reader-fonts{align-items:flex-start}
+}
+@media(max-width:420px){
+  .audio-grid{grid-template-columns:1fr}
+  .audio-control{font-size:.86rem}
+}

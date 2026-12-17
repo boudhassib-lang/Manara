@@ -1,0 +1,28 @@
+:root{
+  --bg:#090d18;
+  --fg:#f2eadb;
+  --mu:rgba(242,234,219,.66);
+  --ac:#c9a66b;
+  --glass:rgba(17,24,39,.72);
+  --ln:rgba(201,166,107,.20);
+  --sil:#050812;
+  --serif:'Cormorant Garamond',Georgia,serif;
+  --sans:'Jost',system-ui,sans-serif;
+  --reader-size:56px;
+  --reader-leading:1.25;
+  --reader-font:var(--serif);
+  --mn-ease:cubic-bezier(.2,.7,.2,1);
+}
+html{background:#090d18;color-scheme:dark;scroll-behavior:smooth}
+body{
+  background:
+    radial-gradient(ellipse at 50% -12%,rgba(101,78,55,.26),transparent 46%),
+    radial-gradient(ellipse at 100% 80%,rgba(34,54,75,.18),transparent 42%),
+    #090d18;
+  color:var(--fg);
+  letter-spacing:.012em;
+}
+#bg{opacity:.22;filter:saturate(.65)}
+#fx{opacity:.58}
+.beam{opacity:.17;filter:blur(20px)}
+.grain{opacity:.045}

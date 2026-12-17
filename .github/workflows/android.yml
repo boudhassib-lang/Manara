@@ -2,6 +2,8 @@ name: Build Android APK
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main, master]
   push:
     branches: [main, master]
 
@@ -9,13 +11,13 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: 21
@@ -24,7 +26,7 @@ jobs:
         run: sed -i "s/__BUILD__/$(date -u +%d%b-%H%M)-${GITHUB_SHA::7}/" js/app.js
 
       - name: Install packages
-        run: npm install
+        run: npm ci
 
       - name: Build the web app
         run: npm run build
@@ -41,7 +43,7 @@ jobs:
         run: ./gradlew assembleDebug
 
       - name: Upload the APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: manara-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk

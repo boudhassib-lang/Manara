@@ -29,11 +29,16 @@ The Guide works offline by matching your mood to quotations. For written answers
 ## Portraits of thinkers
 `npm run portraits` fetches public-domain portraits (licence-checked, credited) then `npm run build`. Or tap **Add portrait** in the app.
 
+## Reading and atmosphere
+- Settings > Reading experience lets readers choose quotation size, line spacing and a serif or sans-serif face; preferences are stored on the device.
+- Settings > Atmosphere Studio mixes Sea, Deep calm, Choir, Chant and Bowls independently. Each layer has its own volume and intensity controls, with Quiet, Open sea, Night reading and Reflection presets. Audio begins only after an explicit selection.
+- The Sound button in the header still cycles through the original single-sound choices.
+
 ## Edit content
-Quotes, prompts and resources: `js/data.js`. Author medallions and portrait names: `js/authors.js`. Palettes: top of `js/app.js`. Bump the cache name in `sw.js` after changes.
+Quotes, prompts and resources: `js/data.js`. Author medallions and portrait names: `js/authors.js`. Palettes: top of `js/app.js`. The production build generates a precache manifest and content-derived service-worker cache version automatically.
 
 ## Languages, reminders, sounds
 - Languages: English, Français, العربية (right-to-left). Interface and the 20 best-known quotations are translated; other quotations stay in their original/English wording. Online quotation search uses the Wikiquote of the chosen language.
 - Daily reminder: Settings (gear icon). Reliable in the Android app (local notifications, scheduled 30 days ahead and refreshed whenever the app opens); in a browser it shows while Manara is open.
-- Sounds: tap Sound to cycle Sea, Deep calm, Choir, Chant, Bowls. All are synthesised in the browser, no audio files.
+- Sounds are synthesised in the browser; no audio files are downloaded or bundled.
 - Online sources: Wikiquote, Wikipedia (biographies, portraits with licence check), Wikimedia Commons, Project Gutenberg, Open Library, Internet Archive, PoetryDB, bible-api.com, AlQuran Cloud.
