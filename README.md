@@ -1,6 +1,6 @@
-# Manara 4.0 (منارة): words that light the way
+# Manara (منارة): words that light the way
 
-An open, artistic book of quotations with the Editorial Nightfall visual layer. One codebase ships as an installable web app, Windows/Mac/Linux desktop app, and Android/iOS apps. Built from `PROMPT.md`.
+An open, artistic book of quotations. One codebase ships as an installable web app, Windows/Mac/Linux desktop app, and Android/iOS apps. Built from `PROMPT.md`.
 
 ## Setup (once)
 Install Node.js 18+, then in this folder: `npm install`
@@ -15,7 +15,6 @@ Results appear in `dist/`.
 ## Phone apps
 - Easiest: deploy `www/` (after `npm run build`) to Netlify Drop, Vercel or GitHub Pages, open the link, then Install (Android/Chrome) or Share > Add to Home Screen (iPhone).
 - Android app: `npm run cap:add:android`, `npm run cap:sync`, `npm run cap:open:android`, then Build in Android Studio.
-- The GitHub Actions workflow builds a debug APK on every push to `main`; download `manara-apk` from the successful run's artifacts.
 - iOS app: `npm run cap:add:ios`, `npm run cap:sync`, `npm run cap:open:ios` (Mac with Xcode).
 - No-code: paste your hosted link into pwabuilder.com for Android, Windows and iOS packages.
 
@@ -31,9 +30,3 @@ The Guide works offline by matching your mood to quotations. For written answers
 
 ## Edit content
 Quotes, prompts and resources: `js/data.js`. Author medallions and portrait names: `js/authors.js`. Palettes: top of `js/app.js`. Bump the cache name in `sw.js` after changes.
-
-## Languages, reminders, sounds
-- Languages: English, Français, العربية (right-to-left). Interface and the 20 best-known quotations are translated; other quotations stay in their original/English wording. Online quotation search uses the Wikiquote of the chosen language.
-- Daily reminder: Settings (gear icon). Reliable in the Android app (local notifications, scheduled 30 days ahead and refreshed whenever the app opens); in a browser it shows while Manara is open.
-- Sounds: tap Sound to cycle Sea, Deep calm, Choir, Chant, Bowls. All are synthesised in the browser, no audio files.
-- Online sources: Wikiquote, Wikipedia (biographies, portraits with licence check), Wikimedia Commons, Project Gutenberg, Open Library, Internet Archive, PoetryDB, bible-api.com, AlQuran Cloud.

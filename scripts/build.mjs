@@ -1,7 +1,7 @@
 import { rmSync, mkdirSync, cpSync, existsSync, writeFileSync } from 'node:fs';
 rmSync('www', { recursive: true, force: true });
 mkdirSync('www/fonts', { recursive: true });
-for (const f of ['index.html','styles.css','manara-4.css','manifest.webmanifest','sw.js','js','icons','images']) if (existsSync(f)) cpSync(f, `www/${f}`, { recursive: true });
+for (const f of ['index.html','styles.css','manifest.webmanifest','sw.js','js','icons','images']) if (existsSync(f)) cpSync(f, `www/${f}`, { recursive: true });
 // Bundle fonts so the app is fully offline (skips any font file that is not installed).
 const RANGE = {
   latin: 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD',
