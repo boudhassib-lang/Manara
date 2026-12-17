@@ -1,14 +1,44 @@
-const V='manara-v2';
-const SHELL=['./','index.html','styles.css','manara-4.css','js/data.js','js/authors.js','js/bg.js','js/art.js','js/fx.js','js/app.js','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/icon.svg'];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==V).map(n=>caches.delete(n)))).then(()=>self.clients.claim()))});
-self.addEventListener('fetch',e=>{
-  const r=e.request;if(r.method!=='GET')return;
-  const u=new URL(r.url);
-  if(u.origin===location.origin){
-    e.respondWith(caches.match(r).then(h=>h||fetch(r).then(n=>{const c=n.clone();caches.open(V).then(x=>x.put(r,c));return n}).catch(()=>caches.match('index.html'))));
-  }else if(/fonts\.(googleapis|gstatic)\.com$/.test(u.hostname)){
-    e.respondWith(caches.open(V).then(c=>c.match(r).then(h=>{const f=fetch(r).then(n=>{c.put(r,n.clone());return n}).catch(()=>h);return h||f})));
-  }
+const CACHE = 'manara-v4-__CACHE_VERSION__';
+const SCOPE = self.registration.scope;
+
+self.addEventListener('install', event => {
+  event.waitUntil((async () => {
+    const response = await fetch(new URL('precache-manifest.json', SCOPE));
+    if (!response.ok) throw new Error('Unable to load the offline asset manifest.');
+    const files = await response.json();
+    const cache = await caches.open(CACHE);
+    await cache.addAll(files.map(file => new URL(file, SCOPE)));
+    await self.skipWaiting();
+  })());
 });
-self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(clients.matchAll({type:'window'}).then(l=>l.length?l[0].focus():clients.openWindow('./')))});
+
+self.addEventListener('activate', event => {
+  event.waitUntil(caches.keys().then(keys => Promise.all(
+    keys.filter(key => key.startsWith('manara-') && key !== CACHE).map(key => caches.delete(key))
+  )).then(() => self.clients.claim()));
+});
+
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
+  event.respondWith(caches.match(request).then(cached => {
+    if (cached) return cached;
+    return fetch(request).then(response => {
+      if (response.ok) {
+        caches.open(CACHE).then(cache => cache.put(request, response.clone()));
+      }
+      return response;
+    }).catch(() => {
+      if (request.mode === 'navigate') return caches.match(new URL('index.html', SCOPE));
+      return Response.error();
+    });
+  }));
+});
+
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  event.waitUntil(self.clients.matchAll({ type: 'window' }).then(windows => {
+    if (windows.length) return windows[0].focus();
+    return self.clients.openWindow(new URL('./', SCOPE));
+  }));
+});

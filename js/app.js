@@ -73,9 +73,35 @@ const probe=u=>new Promise(r=>{const m=new Image();m.onload=()=>r(u);m.onerror=(
 const jget=async u=>{const r=await fetch(u);if(!r.ok)throw new Error("http");return r.json()};
 const lsGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||"null")||d}catch(e){return d}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const READER_DEFAULT={size:56,leading:125,font:"serif"};
+const reader=(()=>{const v=lsGet("manara.reader",{});return{
+  size:Number.isFinite(+v.size)?Math.max(32,Math.min(64,+v.size)):READER_DEFAULT.size,
+  leading:Number.isFinite(+v.leading)?Math.max(110,Math.min(170,+v.leading)):READER_DEFAULT.leading,
+  font:v.font==="sans"?"sans":"serif"
+}})();
+function renderReaderSettings(){
+  const root=document.documentElement;
+  root.style.setProperty("--reader-size",reader.size+"px");
+  root.style.setProperty("--reader-leading",(reader.leading/100).toFixed(2));
+  root.style.setProperty("--reader-font",reader.font==="sans"?"system-ui,sans-serif":"var(--serif)");
+  $("reader-size").value=reader.size;$("reader-size-value").textContent=reader.size+" px";
+  $("reader-leading").value=reader.leading;$("reader-leading-value").textContent=(reader.leading/100).toFixed(2);
+  $("reader-serif").classList.toggle("on",reader.font==="serif");
+  $("reader-sans").classList.toggle("on",reader.font==="sans");
+  $("reader-serif").setAttribute("aria-pressed",String(reader.font==="serif"));
+  $("reader-sans").setAttribute("aria-pressed",String(reader.font==="sans"));
+}
+function saveReaderSettings(){lsSet("manara.reader",reader);renderReaderSettings()}
 async function shrink(file){const bm=await createImageBitmap(file);const s=Math.min(1,1600/Math.max(bm.width,bm.height));const c=document.createElement("canvas");c.width=Math.round(bm.width*s);c.height=Math.round(bm.height*s);c.getContext("2d").drawImage(bm,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,"image/jpeg",.82))}
 /* ---------- portraits and biographies (online, licence-checked) ---------- */
 const pcache={};
+let portraitFilesPromise;
+async function hasLocalPortrait(slug){
+  if(!portraitFilesPromise)portraitFilesPromise=jget("portrait-manifest.json").then(files=>new Set(files)).catch(error=>{
+    console.error("Manara portrait manifest could not be loaded:",error);return new Set()
+  });
+  return(await portraitFilesPromise).has(slug+".jpg")
+}
 async function onlinePortrait(a){
   if(navigator.onLine===false)return null;
   const c=lsGet("manara.pimg",{});if(a.slug in c)return c[a.slug]||null;
@@ -91,7 +117,7 @@ async function onlinePortrait(a){
 async function portraitURL(a){
   if(a.slug in pcache)return pcache[a.slug];
   let u=null;const b=await pget("p:"+a.slug);if(b)u=URL.createObjectURL(b);
-  if(!u)u=await probe("images/portraits/"+a.slug+".jpg");
+  if(!u&&await hasLocalPortrait(a.slug))u=await probe("images/portraits/"+a.slug+".jpg");
   if(!u)u=await onlinePortrait(a);
   return pcache[a.slug]=u;
 }
@@ -119,6 +145,7 @@ function theme(id){
   const key=id+m;if(key!==lastKey){lastKey=key;FX.set(id)}
   const tc=document.querySelector("meta[name=theme-color]");if(tc)tc.content=cols[0];
   $("mode").textContent={auto:L("Auto","Auto","تلقائي"),day:L("Day","Jour","نهار"),night:L("Night","Nuit","ليل")}[pref];
+  $("mode").setAttribute("aria-label",L("Change theme","Changer de thème","تغيير المظهر"));
 }
 function show(v){
   view=v;document.querySelectorAll(".view").forEach(e=>e.hidden=e.id!=="v-"+v);
@@ -169,7 +196,7 @@ function stage(replay){
 }
 function openStage(l,i,o,c){list=l;idx=i;origin=o;ctx=c;show("stage");stage(true)}
 function qcard(x,fn){
-  const d=document.createElement("div");d.className="qc";d.tabIndex=0;d.setAttribute("role","button");d.onclick=fn;d.onkeydown=e=>{if(e.key==="Enter")fn()};
+  const d=document.createElement("div");d.className="qc";d.tabIndex=0;d.setAttribute("role","button");d.onclick=fn;d.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();fn()}};
   const b=document.createElement("blockquote");b.textContent="\u201C"+qt(x)+"\u201D";const s=document.createElement("div");s.className="src";const bb=document.createElement("b");bb.textContent=x.s;s.append(bb," \u2014 "+x.o);d.append(b,s);return d;
 }
 /* ---------- explore, saved ---------- */
@@ -338,15 +365,101 @@ function keyLabel(){$("gkeyb").textContent=localStorage.getItem("manara.key")?L(
 /* ---------- sounds (synthesised, no files) ---------- */
 const SN=["off","sea","deep","choir","chant","bowls"];
 const SNL={sea:["Sea","Mer","البحر"],deep:["Deep calm","Calme profond","سكون عميق"],choir:["Choir","Chœur","جوقة"],chant:["Chant","Chant","ترتيل"],bowls:["Bowls","Bols","أجراس"]};
-let sk="off",eng=null;
-function sndLabel(){$("snd").textContent=sk==="off"?L("Sound","Son","الصوت"):L(...SNL[sk]);$("snd").classList.toggle("on",sk!=="off")}
-function stopEng(){if(!eng)return;const e=eng;eng=null;e.timers.forEach(clearInterval);try{e.master.gain.setTargetAtTime(0,e.C.currentTime,.4)}catch(x){}setTimeout(()=>{e.nodes.forEach(n=>{try{n.stop()}catch(x){}});e.C.close()},1800)}
+const SOUND_KINDS=SN.slice(1);
+const SOUND_PRESETS=[
+  {id:"quiet",label:["Quiet","Silence","هدوء"],layers:{}},
+  {id:"sea",label:["Open sea","Mer ouverte","البحر المفتوح"],layers:{sea:[true,42,55]}},
+  {id:"night",label:["Night reading","Lecture nocturne","قراءة ليلية"],layers:{deep:[true,38,38],bowls:[true,20,50]}},
+  {id:"reflection",label:["Reflection","Réflexion","تأمّل"],layers:{choir:[true,20,36],chant:[true,12,30]}}
+];
+const soundLayers=(()=>{const savedMix=lsGet("manara.atmosphere",{});
+  return Object.fromEntries(SOUND_KINDS.map(kind=>{const v=savedMix[kind]||{};return[kind,{
+    enabled:false,volume:Number.isFinite(+v.volume)?Math.max(0,Math.min(100,+v.volume)):36,
+    intensity:Number.isFinite(+v.intensity)?Math.max(0,Math.min(100,+v.intensity)):50
+  }]}))
+})();
+const engines=new Map();
+let sk="off",activePreset="";
+function saveSoundMix(){lsSet("manara.atmosphere",Object.fromEntries(SOUND_KINDS.map(k=>[k,{volume:soundLayers[k].volume,intensity:soundLayers[k].intensity}])))}
+function setEngineMix(kind){
+  const e=engines.get(kind);if(!e)return;const state=soundLayers[kind],now=e.C.currentTime;
+  e.master.gain.setTargetAtTime(state.enabled?state.volume/100*.32:0,now,.18);
+  e.wet.gain.setTargetAtTime(.12+state.intensity/100*.58,now,.25);
+  e.lp.frequency.setTargetAtTime(500+state.intensity*26,now,.25);
+}
+function stopEng(kind){
+  const e=engines.get(kind);if(!e)return;engines.delete(kind);e.timers.forEach(clearInterval);
+  try{e.master.gain.setTargetAtTime(0,e.C.currentTime,.25)}catch(x){}
+  setTimeout(()=>{e.nodes.forEach(n=>{try{n.stop()}catch(x){}});e.C.close().catch(()=>{})},1200)
+}
+function reportAudioFailure(error){
+  console.error("Manara audio could not start:",error);
+  $("audio-status").textContent=L("Audio could not start on this device.","Le son n’a pas pu démarrer sur cet appareil.","تعذّر تشغيل الصوت على هذا الجهاز.")
+}
+function soundStatus(){
+  const active=SOUND_KINDS.filter(k=>soundLayers[k].enabled);
+  const label=active.length===0?L("Sound","Son","الصوت"):active.length===1?L(...SNL[active[0]]):L("Studio · "+active.length,"Studio · "+active.length,"الاستوديو · "+active.length);
+  $("snd").textContent=label;$("snd").setAttribute("aria-label",L("Sound controls","Commandes audio","عناصر التحكم بالصوت"));
+  $("snd").classList.toggle("on",active.length>0);
+  $("audio-status").textContent=active.length?L("Playing: ","En cours : ","قيد التشغيل: ")+active.map(k=>L(...SNL[k])).join(", "):L("All sound layers are off.","Toutes les ambiances sont désactivées.","كل الطبقات الصوتية متوقفة.");
+}
+function clearPresetSelection(){
+  activePreset="";
+  document.querySelectorAll("#studio-presets button").forEach(b=>{b.classList.remove("on");b.setAttribute("aria-pressed","false")})
+}
+function setLayerEnabled(kind,enabled){
+  const state=soundLayers[kind];state.enabled=enabled;let failure=null;
+  if(enabled){
+    try{if(!engines.has(kind))startEng(kind);else setEngineMix(kind)}
+    catch(error){state.enabled=false;stopEng(kind);failure=error}
+  }else stopEng(kind);
+  if(enabled)sk=kind;else if(sk===kind)sk=SOUND_KINDS.find(k=>soundLayers[k].enabled)||"off";
+  clearPresetSelection();
+  const toggle=document.querySelector('#audio-layers [data-kind="'+kind+'"] .audio-toggle button');
+  if(toggle){toggle.classList.toggle("on",state.enabled);toggle.textContent=state.enabled?L("On","Activé","مفعّل"):L("Off","Désactivé","متوقف");toggle.setAttribute("aria-pressed",String(state.enabled))}
+  saveSoundMix();soundStatus();if(failure)reportAudioFailure(failure)
+}
+function applySoundPreset(preset){
+  activePreset=preset.id;let failure=null;
+  for(const kind of SOUND_KINDS){
+    const values=preset.layers[kind],state=soundLayers[kind];
+    state.enabled=!!values;
+    if(values){state.volume=values[1];state.intensity=values[2]}
+    if(state.enabled){try{if(!engines.has(kind))startEng(kind);else setEngineMix(kind)}
+      catch(error){state.enabled=false;stopEng(kind);failure=error}}
+    else stopEng(kind);
+  }
+  const active=SOUND_KINDS.filter(k=>soundLayers[k].enabled);sk=active.length===1?active[0]:"off";
+  saveSoundMix();renderAtmosphere();soundStatus();if(failure)reportAudioFailure(failure)
+}
+function renderAtmosphere(){
+  const presets=$("studio-presets");presets.innerHTML="";
+  SOUND_PRESETS.forEach(p=>{const b=document.createElement("button");b.className="chip"+(activePreset===p.id?" on":"");b.textContent=L(...p.label);b.setAttribute("aria-pressed",String(activePreset===p.id));b.onclick=()=>applySoundPreset(p);presets.appendChild(b)});
+  const grid=$("audio-layers");grid.innerHTML="";
+  SOUND_KINDS.forEach(kind=>{
+    const state=soundLayers[kind],card=document.createElement("section");card.className="audio-layer";card.dataset.kind=kind;
+    const top=document.createElement("div"),name=document.createElement("strong"),toggle=document.createElement("button");
+    top.className="audio-toggle";name.textContent=L(...SNL[kind]);toggle.type="button";toggle.className="chip"+(state.enabled?" on":"");
+    toggle.textContent=state.enabled?L("On","Activé","مفعّل"):L("Off","Désactivé","متوقف");toggle.setAttribute("aria-pressed",String(state.enabled));
+    toggle.onclick=()=>setLayerEnabled(kind,!soundLayers[kind].enabled);top.append(name,toggle);card.appendChild(top);
+    [["volume","Volume","Volume","مستوى الصوت"],["intensity","Intensity","Intensité","الشدة"]].forEach(([key,en,fr,ar])=>{
+      const label=document.createElement("label"),title=document.createElement("span"),out=document.createElement("output"),input=document.createElement("input");
+      label.className="audio-control";title.textContent=L(en,fr,ar);input.type="range";input.min="0";input.max="100";input.value=state[key];input.setAttribute("aria-label",L(en,fr,ar));
+      out.textContent=state[key]+"%";label.append(title,out,input);input.oninput=()=>{state[key]=Number(input.value);out.textContent=state[key]+"%";clearPresetSelection();saveSoundMix();setEngineMix(kind)};
+      card.appendChild(label)
+    });
+    grid.appendChild(card)
+  })
+}
+function sndLabel(){soundStatus()}
 function startEng(kind){
   const C=new(window.AudioContext||window.webkitAudioContext)(),master=C.createGain(),nodes=[],timers=[];
-  master.gain.value=0;master.gain.setTargetAtTime(.7,C.currentTime,1.2);
+  master.gain.value=0;
   const dl=C.createDelay(1.5),fb=C.createGain(),lp=C.createBiquadFilter(),wet=C.createGain();
-  dl.delayTime.value=.42;fb.gain.value=.5;lp.type="lowpass";lp.frequency.value=1500;wet.gain.value=.55;
+  dl.delayTime.value=.42;fb.gain.value=.5;lp.type="lowpass";lp.frequency.value=1500;wet.gain.value=.45;
   dl.connect(fb);fb.connect(lp);lp.connect(dl);dl.connect(wet);wet.connect(C.destination);master.connect(C.destination);master.connect(dl);
+  engines.set(kind,{C,master,nodes,timers,wet,lp});
+  if(C.state==="suspended")C.resume().catch(error=>{if(engines.get(kind)?.C===C){setLayerEnabled(kind,false);reportAudioFailure(error)}});
   const osc=(type,f,g,dest)=>{const o=C.createOscillator(),v=C.createGain();o.type=type;o.frequency.value=f;v.gain.value=g;o.connect(v);v.connect(dest);o.start();nodes.push(o);return{o,v}};
   const lfo=(r,d,p)=>{const o=C.createOscillator(),g=C.createGain();o.frequency.value=r;g.gain.value=d;o.connect(g);g.connect(p);o.start();nodes.push(o)};
   const voice=(f,g,dest)=>{const src=C.createGain(),oo=[];[-7,0,7].forEach(d=>{const o=C.createOscillator();o.type="sawtooth";o.frequency.value=f;o.detune.value=d;o.connect(src);o.start();nodes.push(o);oo.push(o)});
@@ -361,7 +474,7 @@ function startEng(kind){
   else{const base=[261.6,293.7,329.6,392,440,523.3];const strike=()=>{const f=base[Math.floor(Math.random()*base.length)]/(Math.random()<.4?2:1);
     [1,2.76,5.4].forEach((m,i)=>{const o=C.createOscillator(),g=C.createGain(),t=C.currentTime;o.type="sine";o.frequency.value=f*m;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16/(i+1),t+.02);g.gain.exponentialRampToValueAtTime(.0005,t+9);o.connect(g);g.connect(master);o.start(t);o.stop(t+9.5)})};
     strike();timers.push(setInterval(strike,5200))}
-  eng={C,master,nodes,timers};
+  setEngineMix(kind)
 }
 /* ---------- daily reminder ---------- */
 const LN=()=>window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.LocalNotifications;
@@ -387,10 +500,12 @@ async function setNotif(on){
   saveNs();renderSettings();schedule();
 }
 function renderSettings(){
+  renderReaderSettings();renderAtmosphere();
   const lc=$("langs");lc.innerHTML="";[["en","English"],["fr","Français"],["ar","العربية"]].forEach(l=>{const b=document.createElement("button");b.className="chip"+(lang===l[0]?" on":"");b.textContent=l[1];b.onclick=()=>setLang(l[0]);lc.appendChild(b)});
   const nb=$("non");nb.textContent=ns.on?L("On","Activé","مفعّل"):L("Off","Désactivé","متوقف");nb.classList.toggle("on",ns.on);$("ntime").value=ns.time;
   $("ntest").textContent=L("Send a test","Envoyer un test","إرسال اختبار");
   $("ver").textContent="Manara v4.0 \u00B7 "+(BUILD.indexOf("__")===0?"web preview":"build "+BUILD);
+  soundStatus();
 }
 /* ---------- home: featured voice ---------- */
 let fk=Math.max(0,FEAT.findIndex(e=>e.a.slug==="marcus-aurelius")),ftk=0;
@@ -408,8 +523,9 @@ function applyLang(){
   document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
   document.querySelectorAll("[data-i]").forEach(e=>e.textContent=T(e.dataset.i));
   document.querySelectorAll("[data-p]").forEach(e=>e.placeholder=T(e.dataset.p));
+  document.querySelectorAll("[data-a]").forEach(e=>e.setAttribute("aria-label",T(e.dataset.a)));
   document.title=L("Manara: Words that light the way","Manara : Des mots qui éclairent le chemin","منارة: كلمات تضيء الدرب");
-  $("cr").hidden=$("cr").hidden;sndLabel();keyLabel();
+  renderReaderSettings();sndLabel();keyLabel();
 }
 function relang(){
   applyLang();renderExplore();renderChips();renderSrcs();renderMoods();renderSettings();renderSaved();runSearch();featShow();
@@ -452,10 +568,15 @@ $("ptf").onchange=async e=>{const f=e.target.files[0];e.target.value="";const x=
 $("ptx").onclick=async()=>{const x=list[idx],a=x&&au(x);if(!a)return;await pput("p:"+a.slug,null);delete pcache[a.slug];loadPortrait(x)};
 $("note").oninput=e=>{const x=list[idx];if(!x)return;const v=e.target.value;if(v.trim())notes[x.t]=v;else delete notes[x.t];lsSet("manara.notes",notes)};
 $("q").oninput=e=>{q=e.target.value;runSearch()};
+$("reader-size").oninput=e=>{reader.size=Number(e.target.value);saveReaderSettings()};
+$("reader-leading").oninput=e=>{reader.leading=Number(e.target.value);saveReaderSettings()};
+$("reader-serif").onclick=()=>{reader.font="serif";saveReaderSettings()};
+$("reader-sans").onclick=()=>{reader.font="sans";saveReaderSettings()};
+$("reader-reset").onclick=()=>{Object.assign(reader,READER_DEFAULT);saveReaderSettings()};
 $("surp").onclick=surprise;
 $("mode").onclick=()=>{pref={auto:"day",day:"night",night:"auto"}[pref];try{localStorage.setItem("manara.mode",pref)}catch(e){}renderExplore();theme(document.body.dataset.t)};
 mq.addEventListener("change",()=>{if(pref==="auto"){renderExplore();theme(document.body.dataset.t)}});
-$("snd").onclick=()=>{stopEng();sk=SN[(SN.indexOf(sk)+1)%SN.length];if(sk!=="off")startEng(sk);sndLabel()};
+$("snd").onclick=()=>{const next=SN[(SN.indexOf(sk)+1)%SN.length];SOUND_KINDS.forEach(kind=>setLayerEnabled(kind,false));sk=next;if(next!=="off")setLayerEnabled(next,true);else sndLabel()};
 $("gask").onclick=guideAsk;$("gin").onkeydown=e=>{if(e.key==="Enter")guideAsk()};
 $("gkeyb").onclick=()=>{$("gkeyp").hidden=!$("gkeyp").hidden};
 $("gks").onclick=()=>{const k=$("gkey").value.trim();if(k){try{localStorage.setItem("manara.key",k)}catch(e){}$("gkey").value="";keyLabel()}};

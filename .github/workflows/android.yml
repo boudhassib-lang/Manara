@@ -2,6 +2,8 @@ name: Build Android APK
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main, master]
   push:
     branches: [main, master]
 
@@ -24,7 +26,7 @@ jobs:
         run: sed -i "s/__BUILD__/$(date -u +%d%b-%H%M)-${GITHUB_SHA::7}/" js/app.js
 
       - name: Install packages
-        run: npm install
+        run: npm ci
 
       - name: Build the web app
         run: npm run build

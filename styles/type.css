@@ -1,0 +1,31 @@
+.brand{font-size:2rem;letter-spacing:.055em;color:var(--ac);background:none;-webkit-text-fill-color:var(--ac);animation:none}
+.home .ar{color:#d0ad73;text-shadow:0 0 42px rgba(201,166,107,.22)}
+.mark{font-size:clamp(3.2rem,14vw,6.8rem);letter-spacing:.17em;text-indent:.17em;color:#f0e5d1}
+.tag{color:rgba(242,234,219,.62);font-size:clamp(1.35rem,4.6vw,2rem);margin:18px 0 30px}
+.fq{font-size:clamp(1.55rem,5vw,2rem);max-width:28ch;color:#f4ead8}
+.fn{color:#d5b77e;letter-spacing:.08em;text-transform:uppercase;font-size:.78rem}
+h2.page{font-size:clamp(2.8rem,9vw,4.5rem);letter-spacing:.015em;color:#f0e5d1;margin-bottom:8px}
+.lede,.about{color:rgba(242,234,219,.67);line-height:1.75}
+.sub{font-size:2rem;color:#d9bd8b;margin:48px 0 18px}
+.card h4{font-size:2.35rem;color:#f1e5d1}
+.card p{color:rgba(242,234,219,.62);line-height:1.55}
+.card small{color:#d1b27a;letter-spacing:.06em}
+.qc blockquote,.say{
+  font-family:var(--reader-font);font-weight:400;color:#f1e6d5;
+  line-height:var(--reader-leading);letter-spacing:-.015em
+}
+.qc blockquote{font-size:clamp(1.15rem,calc(var(--reader-size)*.55),2.2rem)}
+#hq{
+  font-family:var(--reader-font);font-weight:400;color:#f1e6d5;
+  font-size:var(--reader-size);line-height:var(--reader-leading);letter-spacing:-.015em
+}
+.say{font-size:clamp(1.6rem,5vw,2rem)}
+.who b{font-family:var(--serif);font-size:2rem;color:#ead8b7;font-weight:500}
+.who span,.ctx,.src{color:rgba(242,234,219,.62)}
+.src b,.bio b{color:#d8b87f}
+.bio p{line-height:1.72;color:rgba(242,234,219,.72)}
+.fn,.src,.ctx,.who span,.hint{letter-spacing:.015em}
+#ver{color:rgba(242,234,219,.48);font-size:.82rem}
+html[lang=ar]{--reader-font:var(--serif)}
+html[lang=ar] #hq,html[lang=ar] .qc blockquote,html[lang=ar] .say,html[lang=ar] .fq,html[lang=ar] .orig,html[lang=ar] .tag{font-style:normal}
+html[lang=ar] .mark{letter-spacing:.05em}

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -14,14 +14,12 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:ital,wght@0,300;0,500;0,600;1,300;1,500;1,600&family=Jost:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="manara-4.css">
 </head>
 <body data-t="home" data-m="night">
+<a class="skip-link" href="#main" data-i="Skip to content|Aller au contenu|تخطَّ إلى المحتوى"></a>
 <canvas id="bg" aria-hidden="true"></canvas>
 <div class="beam" aria-hidden="true"></div>
 <div id="portrait" aria-hidden="true"></div>
@@ -31,9 +29,9 @@
 <button class="brand" id="brand" aria-label="Manara">Manara</button><span class="sp"></span>
 <button class="chip" id="snd" aria-label="Sound">Sound</button>
 <button class="chip" id="mode" aria-label="Theme">Auto</button>
-<button class="chip" id="setb" aria-label="Settings"><svg viewBox="0 0 24 24" class="gear"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg></button>
+<button class="chip" id="setb" aria-label="Settings" data-a="Settings|Réglages|الإعدادات"><svg viewBox="0 0 24 24" class="gear"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg></button>
 </header>
-<main>
+<main id="main" tabindex="-1">
 <section class="view" id="v-home">
 <div class="home">
 <div class="ar" lang="ar" dir="rtl">منارة</div>
@@ -55,7 +53,7 @@
 <div class="src" id="hsrc"></div>
 <div class="bio" id="bio" hidden><b id="biot"></b><p id="biop"></p><a id="biol" target="_blank" rel="noopener noreferrer"></a></div>
 <div class="reflect" id="hrf"></div>
-<textarea id="note" rows="3" data-p="Write your own reflection. It stays on this device.|Écrivez votre réflexion. Elle reste sur cet appareil.|اكتب تأمّلك الخاص. يبقى على هذا الجهاز." aria-label="Reflection"></textarea>
+<textarea id="note" rows="3" data-p="Write your own reflection. It stays on this device.|Écrivez votre réflexion. Elle reste sur cet appareil.|اكتب تأمّلك الخاص. يبقى على هذا الجهاز." data-a="Reflection|Réflexion|تأمّل"></textarea>
 <div class="ctrl">
 <button class="btn" id="prev" data-i="Previous|Précédent|السابق"></button>
 <button class="btn main" id="next" data-i="Next|Suivant|التالي"></button>
@@ -83,7 +81,7 @@
 </section>
 <section class="view" id="v-search" hidden>
 <h2 class="page" data-i="Search|Recherche|بحث"></h2>
-<input type="search" id="q" aria-label="Search">
+<input type="search" id="q" data-a="Search|Recherche|بحث">
 <div class="chips" id="srcs"></div>
 <div class="chips" id="chips"></div>
 <button class="chip" id="surp" data-i="Surprise me|Surprenez-moi|فاجئني"></button>
@@ -98,7 +96,7 @@
 <h2 class="page" data-i="Guide|Guide|الدليل"></h2>
 <p class="lede" data-i="Tell Manara how you feel or what you are looking for, and it will find voices to keep you company.|Dites à Manara ce que vous ressentez ou cherchez, et elle trouvera des voix pour vous accompagner.|أخبر منارة بما تشعر به أو تبحث عنه، فتجد لك أصواتًا ترافقك."></p>
 <div class="chips" id="gmoods"></div>
-<div class="gbox"><input type="text" id="gin" data-p="For example: I need courage to start again|Par exemple : j’ai besoin de courage pour recommencer|مثلًا: أحتاج إلى الشجاعة لأبدأ من جديد" aria-label="Guide"><button class="btn main" id="gask" data-i="Ask|Demander|اسأل"></button></div>
+<div class="gbox"><input type="text" id="gin" data-p="For example: I need courage to start again|Par exemple : j’ai besoin de courage pour recommencer|مثلًا: أحتاج إلى الشجاعة لأبدأ من جديد" data-a="Guide|Guide|الدليل"><button class="btn main" id="gask" data-i="Ask|Demander|اسأل"></button></div>
 <div id="gout"></div>
 <h3 class="sub" data-i="Connect Claude|Connecter Claude|ربط Claude"></h3>
 <p class="about" data-i="Optional. Add your own Anthropic API key to get written answers from Claude. The key stays on this device and requests are billed to your own account.|Facultatif. Ajoutez votre propre clé API Anthropic pour obtenir des réponses écrites de Claude. La clé reste sur cet appareil et les requêtes sont facturées à votre compte.|اختياري. أضف مفتاح Anthropic API الخاص بك لتحصل على إجابات مكتوبة من Claude. يبقى المفتاح على هذا الجهاز وتُحتسب الطلبات على حسابك."></p>
@@ -113,8 +111,22 @@
 <h2 class="page" data-i="Settings|Réglages|الإعدادات"></h2>
 <h3 class="sub" data-i="Language|Langue|اللغة"></h3>
 <div class="chips" id="langs"></div>
+<h3 class="sub" data-i="Reading experience|Expérience de lecture|تجربة القراءة"></h3>
+<div class="reader-settings">
+<label for="reader-size"><span data-i="Quote size|Taille des citations|حجم الاقتباس"></span><output id="reader-size-value" for="reader-size"></output></label>
+<input id="reader-size" type="range" min="32" max="64" step="1" value="56">
+<label for="reader-leading"><span data-i="Line spacing|Interligne|تباعد الأسطر"></span><output id="reader-leading-value" for="reader-leading"></output></label>
+<input id="reader-leading" type="range" min="110" max="170" step="5" value="125">
+<div class="reader-fonts"><span data-i="Typeface|Police|نوع الخط"></span><button class="chip" id="reader-serif" data-i="Serif|Sérif|ذو زوائد"></button><button class="chip" id="reader-sans" data-i="Sans serif|Sans sérif|بلا زوائد"></button></div>
+<button class="chip" id="reader-reset" data-i="Reset reading settings|Réinitialiser la lecture|إعادة ضبط إعدادات القراءة"></button>
+</div>
+<h3 class="sub" data-i="Atmosphere Studio|Studio d’ambiance|استوديو الأجواء"></h3>
+<p class="about" data-i="Mix independent sound layers. Your mix stays on this device; audio starts only when you choose a layer.|Mélangez des sons indépendants. Votre mix reste sur cet appareil ; le son ne démarre que si vous activez une ambiance.|امزج طبقات صوتية مستقلة. يبقى المزيج على هذا الجهاز، ولا يبدأ الصوت إلا عند اختيار طبقة."></p>
+<div class="studio-presets" id="studio-presets"></div>
+<div class="audio-grid" id="audio-layers"></div>
+<p class="about" id="audio-status" role="status" aria-live="polite"></p>
 <h3 class="sub" data-i="Daily quote reminder|Rappel de la citation du jour|تذكير اقتباس اليوم"></h3>
-<div class="gbox"><button class="chip" id="non"></button><input type="time" id="ntime" value="08:00" aria-label="Time"><button class="chip" id="ntest"></button></div>
+<div class="gbox"><button class="chip" id="non"></button><input type="time" id="ntime" value="08:00" data-a="Time|Heure|الوقت"><button class="chip" id="ntest"></button></div>
 <p class="about" id="nstat"></p>
 <p class="about" data-i="The Android app delivers reminders even when Manara is closed. In a browser they appear while Manara is open.|L’application Android envoie les rappels même lorsque Manara est fermée. Dans un navigateur, ils apparaissent quand Manara est ouverte.|يرسل تطبيق أندرويد التذكيرات حتى عندما يكون منارة مغلقًا. في المتصفح تظهر التذكيرات عندما يكون منارة مفتوحًا."></p>
 <p class="about" id="ver"></p>
