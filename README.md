@@ -1,6 +1,6 @@
-# Manara (منارة): words that light the way
+# Manara 4.0 (منارة): words that light the way
 
-An open, artistic book of quotations. One codebase ships as an installable web app, Windows/Mac/Linux desktop app, and Android/iOS apps. Built from `PROMPT.md`.
+An open, artistic book of quotations with the Editorial Nightfall visual layer. One codebase ships as an installable web app, Windows/Mac/Linux desktop app, and Android/iOS apps. Built from `PROMPT.md`.
 
 ## Setup (once)
 Install Node.js 18+, then in this folder: `npm install`
@@ -15,6 +15,7 @@ Results appear in `dist/`.
 ## Phone apps
 - Easiest: deploy `www/` (after `npm run build`) to Netlify Drop, Vercel or GitHub Pages, open the link, then Install (Android/Chrome) or Share > Add to Home Screen (iPhone).
 - Android app: `npm run cap:add:android`, `npm run cap:sync`, `npm run cap:open:android`, then Build in Android Studio.
+- The GitHub Actions workflow builds a debug APK on every push to `main`; download `manara-apk` from the successful run's artifacts.
 - iOS app: `npm run cap:add:ios`, `npm run cap:sync`, `npm run cap:open:ios` (Mac with Xcode).
 - No-code: paste your hosted link into pwabuilder.com for Android, Windows and iOS packages.
 

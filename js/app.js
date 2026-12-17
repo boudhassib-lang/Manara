@@ -390,7 +390,7 @@ function renderSettings(){
   const lc=$("langs");lc.innerHTML="";[["en","English"],["fr","Français"],["ar","العربية"]].forEach(l=>{const b=document.createElement("button");b.className="chip"+(lang===l[0]?" on":"");b.textContent=l[1];b.onclick=()=>setLang(l[0]);lc.appendChild(b)});
   const nb=$("non");nb.textContent=ns.on?L("On","Activé","مفعّل"):L("Off","Désactivé","متوقف");nb.classList.toggle("on",ns.on);$("ntime").value=ns.time;
   $("ntest").textContent=L("Send a test","Envoyer un test","إرسال اختبار");
-  $("ver").textContent="Manara v3.1 \u00B7 "+(BUILD.indexOf("__")===0?"web preview":"build "+BUILD);
+  $("ver").textContent="Manara v4.0 \u00B7 "+(BUILD.indexOf("__")===0?"web preview":"build "+BUILD);
 }
 /* ---------- home: featured voice ---------- */
 let fk=Math.max(0,FEAT.findIndex(e=>e.a.slug==="marcus-aurelius")),ftk=0;

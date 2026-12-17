@@ -1,6 +1,6 @@
 {
   "name": "manara-quotation-book",
-  "version": "3.0.0",
+  "version": "4.0.0",
   "private": true,
   "description": "Manara: an open, artistic book of quotations. Installable PWA, desktop app (Electron) and mobile app (Capacitor).",
   "author": "Voices",

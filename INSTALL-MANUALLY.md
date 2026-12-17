@@ -1,27 +1,14 @@
-# Install manually from GitHub (Android phone or desktop)
+# Install Manara 4.0
 
-1. Download and extract `Manara-4.0-Editorial-Nightfall.zip`.
-2. Open your repository: https://github.com/boudhassib-lang/Manara
-3. Choose **Add file → Upload files**.
-4. Upload `manara-4.css` to the repository root (same level as `styles.css`).
-5. Commit the new file to `main` with message: `Add Manara 4.0 editorial nightfall theme`.
-6. Open `index.html` in GitHub and tap the pencil (Edit).
-7. Find this line:
-   `<link rel="stylesheet" href="styles.css">`
-8. Immediately BELOW it, add:
-   `<link rel="stylesheet" href="manara-4.css">`
-9. Commit the edit with message: `Enable Manara 4.0 visual layer`.
+The Editorial Nightfall theme is included in the app build; no manual stylesheet upload or HTML edit is needed.
 
-## Build and install the Android app
-The existing GitHub Actions workflow should run after the commit. Open:
-https://github.com/boudhassib-lang/Manara/actions
+## Android
 
-Wait for **Build Android APK** to finish successfully, then open that run, download its APK artifact, extract it, and install the APK.
+1. Open the repository's [Actions page](https://github.com/boudhassib-lang/Manara/actions).
+2. Select the latest successful **Build Android APK** run on `main`.
+3. Download and extract the `manara-apk` artifact.
+4. Open `app-debug.apk` on your Android device and approve installation if prompted.
 
-## Rollback
-If you dislike the result, remove the added stylesheet link from `index.html` and commit. The original `styles.css` remains untouched.
+## Web app
 
-## Notes
-- Do not replace `styles.css`.
-- Do not upload this ZIP itself into the app source.
-- The stylesheet only changes presentation; all current app functions remain owned by the existing JavaScript.
+Run `npm install` and `npm run build`, then deploy the generated `www/` folder to an HTTPS static host. Open the hosted site and use your browser's **Install app** or **Add to Home Screen** option.
