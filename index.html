@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Manara: Words that light the way</title>
+<meta name="description" content="Manara is a free, open collection of quotations from scripture, history, literature, myth, philosophy and world proverbs. Search, discover the quote of the day, and find the sources.">
+<meta name="claude:search" content="Manara (منارة, Arabic for lighthouse) is an artistic, open collection of quotations for inspiration. It has an animated lighthouse welcome page, a quote of the day, six explorable sections, theme search, portraits of thinkers, reading resources and day or night mode. Similar to a digital commonplace book or quote of the day app.">
+<meta name="theme-color" content="#0a0e1f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Manara">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:ital,wght@0,300;0,500;0,600;1,300;1,500;1,600&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-t="home" data-m="night">
+<canvas id="bg" aria-hidden="true"></canvas>
+<div class="beam" aria-hidden="true"></div>
+<div id="portrait" aria-hidden="true"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
+<header class="top">
+<button class="brand" id="brand" aria-label="Manara home">Manara</button><span class="sp"></span>
+<button class="chip" id="snd" aria-label="Toggle sea sound">Sound</button>
+<button class="chip" id="mode" aria-label="Switch day or night theme">Auto</button>
+<button class="chip" id="inst" hidden>Install</button>
+</header>
+<main>
+<section class="view" id="v-home">
+<div class="home">
+<div class="ar" lang="ar" dir="rtl">منارة</div>
+<h1 class="mark">Manara</h1>
+<p class="tag">Words that light the way.</p>
+<p class="cyc in" id="cyc" aria-live="polite"></p>
+<div class="cta"><button class="btn main" id="enter">Enter Manara</button><button class="btn" id="gosearch">Search quotes</button></div>
+<p class="hint" id="hint" hidden>To install on iPhone or iPad: tap Share in Safari, then Add to Home Screen.</p>
+</div>
+<svg class="house" viewBox="0 0 200 300" aria-hidden="true"><defs><radialGradient id="lg"><stop offset="0" stop-color="var(--ac)" stop-opacity=".9"/><stop offset="1" stop-color="var(--ac)" stop-opacity="0"/></radialGradient></defs><circle class="lamp" cx="100" cy="66" r="46" fill="url(#lg)"/><path d="M0 300V272Q55 250 100 258Q150 250 200 270V300Z" fill="var(--sil)"/><path d="M80 262L90 88H110L120 262Z" fill="var(--sil)"/><path d="M85 150L115 150L113 168L87 168Z M88 200L112 200L110 218L90 218Z" fill="var(--ac)" opacity=".35"/><path d="M82 86H118V94H82Z M92 66H108V86H92Z" fill="var(--sil)"/><rect x="94" y="68" width="12" height="16" fill="var(--ac)"/><path d="M88 66L100 48L112 66Z" fill="var(--sil)"/></svg>
+<svg class="sea" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true"><path class="w2" d="M0 60Q150 20 300 60T600 60T900 60T1200 60V120H0Z"/><path class="w1" d="M0 70Q150 40 300 70T600 70T900 70T1200 70V120H0Z"/></svg>
+</section>
+<section class="view stage" id="v-stage" hidden>
+<button class="back" id="back">Back</button>
+<div class="ctx" id="ctx"></div>
+<div class="who" id="who"></div>
+<blockquote id="hq"></blockquote>
+<div class="src" id="hsrc"></div>
+<div class="reflect" id="hrf"></div>
+<textarea id="note" rows="3" placeholder="Write your own reflection. It stays on this device." aria-label="Your reflection"></textarea>
+<div class="ctrl">
+<button class="btn" id="prev">Previous</button>
+<button class="btn main" id="next">Next</button>
+<button class="btn main" id="another">Another quote</button>
+<button class="btn" id="sv">Save</button>
+<button class="btn" id="cp">Copy</button>
+<button class="btn" id="sh">Share card</button>
+<a class="btn" id="fnd" target="_blank" rel="noopener noreferrer">Find the source</a>
+<a class="btn" id="rd" target="_blank" rel="noopener noreferrer">Read the books</a>
+<button class="btn" id="pt" hidden>Add portrait</button>
+<button class="btn" id="ptx" hidden>Remove portrait</button>
+<input type="file" id="ptf" accept="image/*" hidden>
+</div>
+<div class="cnt" id="cnt"></div>
+<div id="conv" class="conv"></div>
+</section>
+<section class="view" id="v-explore" hidden>
+<h2 class="page">Explore</h2>
+<p class="lede">Six rooms of human wisdom. Step into one.</p>
+<div class="cards" id="cards"></div>
+<h3 class="sub">The library: where to read the sources</h3>
+<div id="lib"></div>
+<h3 class="sub">About Manara</h3>
+<p class="about">Manara means lighthouse in Arabic. It is a free, open collection for anyone who searches for words worth keeping. When you are online, Search also reaches into Wikiquote, so you can find far more than the built-in collection. Every quotation shows where it comes from, and loose translations are marked as paraphrased. Please check a quotation against its source before you publish it.</p>
+</section>
+<section class="view" id="v-search" hidden>
+<h2 class="page">Search</h2>
+<input type="search" id="q" placeholder="A word, a name, a feeling" aria-label="Search quotations">
+<div class="chips" id="srcs"></div>
+<div class="chips" id="chips"></div>
+<div class="rc" id="rc"></div>
+<div id="rl"></div>
+<h3 class="sub" id="oh" hidden>From the world library</h3>
+<div class="rc" id="os"></div>
+<div id="ol"></div>
+<p class="about" id="cr" hidden>Online quotations come from <a href="https://en.wikiquote.org" target="_blank" rel="noopener noreferrer">Wikiquote</a> (licence CC BY-SA 4.0). Please check each quotation against its source before you publish it.</p>
+</section>
+<section class="view" id="v-guide" hidden>
+<h2 class="page">Guide</h2>
+<p class="lede">Tell Manara how you feel or what you are looking for, and it will find voices to keep you company.</p>
+<div class="chips" id="gmoods"></div>
+<div class="gbox"><input type="text" id="gin" placeholder="For example: I need courage to start again" aria-label="Ask the guide"><button class="btn main" id="gask">Ask</button></div>
+<div id="gout"></div>
+<h3 class="sub">Connect Claude</h3>
+<p class="about">Optional. Add your own Anthropic API key to get written answers from Claude. The key stays on this device and requests are billed to your own account.</p>
+<button class="chip" id="gkeyb">Connect Claude (optional)</button>
+<div id="gkeyp" hidden><div class="gbox"><input type="password" id="gkey" placeholder="API key" aria-label="API key"><button class="btn" id="gks">Save</button><button class="btn" id="gkr">Remove</button></div></div>
+</section>
+<section class="view" id="v-saved" hidden>
+<h2 class="page">Saved</h2>
+<div id="sl"></div>
+</section>
+</main>
+<nav class="nav" aria-label="Main">
+<button data-v="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>Home</button>
+<button data-v="today"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>Today</button>
+<button data-v="explore"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>Explore</button>
+<button data-v="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg>Search</button>
+<button data-v="guide"><svg viewBox="0 0 24 24"><path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></svg>Guide</button>
+<button data-v="saved"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Saved</button>
+</nav>
+<script src="js/data.js"></script>
+<script src="js/authors.js"></script>
+<script src="js/art.js"></script>
+<script src="js/bg.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
