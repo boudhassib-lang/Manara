@@ -1,5 +1,5 @@
-const V='manara-v2';
-const SHELL=['./','index.html','styles.css','manara-4.css','js/data.js','js/authors.js','js/bg.js','js/art.js','js/fx.js','js/app.js','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/icon.svg'];
+const V='manara-v1';
+const SHELL=['./','index.html','styles.css','js/data.js','js/authors.js','js/bg.js','js/art.js','js/fx.js','js/app.js','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/icon.svg'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==V).map(n=>caches.delete(n)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
@@ -11,4 +11,3 @@ self.addEventListener('fetch',e=>{
     e.respondWith(caches.open(V).then(c=>c.match(r).then(h=>{const f=fetch(r).then(n=>{c.put(r,n.clone());return n}).catch(()=>h);return h||f})));
   }
 });
-self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(clients.matchAll({type:'window'}).then(l=>l.length?l[0].focus():clients.openWindow('./')))});
