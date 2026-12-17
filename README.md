@@ -30,3 +30,9 @@ The Guide works offline by matching your mood to quotations. For written answers
 
 ## Edit content
 Quotes, prompts and resources: `js/data.js`. Author medallions and portrait names: `js/authors.js`. Palettes: top of `js/app.js`. Bump the cache name in `sw.js` after changes.
+
+## Languages, reminders, sounds
+- Languages: English, Français, العربية (right-to-left). Interface and the 20 best-known quotations are translated; other quotations stay in their original/English wording. Online quotation search uses the Wikiquote of the chosen language.
+- Daily reminder: Settings (gear icon). Reliable in the Android app (local notifications, scheduled 30 days ahead and refreshed whenever the app opens); in a browser it shows while Manara is open.
+- Sounds: tap Sound to cycle Sea, Deep calm, Choir, Chant, Bowls. All are synthesised in the browser, no audio files.
+- Online sources: Wikiquote, Wikipedia (biographies, portraits with licence check), Wikimedia Commons, Project Gutenberg, Open Library, Internet Archive, PoetryDB, bible-api.com, AlQuran Cloud.

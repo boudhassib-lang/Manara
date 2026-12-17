@@ -20,6 +20,9 @@ jobs:
           distribution: temurin
           java-version: 21
 
+      - name: Stamp the build
+        run: sed -i "s/__BUILD__/$(date -u +%d%b-%H%M)-${GITHUB_SHA::7}/" js/app.js
+
       - name: Install packages
         run: npm install
 
@@ -30,6 +33,7 @@ jobs:
         run: |
           npx cap add android
           npx capacitor-assets generate --android
+          sed -i 's#<application#<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <application#' android/app/src/main/AndroidManifest.xml
           npx cap sync android
 
       - name: Build the APK
